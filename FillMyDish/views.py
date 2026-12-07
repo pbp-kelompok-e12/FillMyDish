@@ -11,6 +11,11 @@ from django.urls import reverse
 from .models import Profile
 from .forms import RegisterForm, LoginForm, ProfileForm, ConnectionFormSet
 from django.utils.http import url_has_allowed_host_and_scheme
+from rest_framework import status
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+
 # views.py -> menangani tampilan profil dan proses edit profil pengguna, serta proses login, logout, 
 #             dan pendaftaran akun baru. Juga menangani integrasi login dengan Google OAuth.
 
@@ -196,3 +201,10 @@ def edit_profile_view(request):
         "formset": formset,
         "profile": profile,
     })
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def api_logout(request):
+    if request.auth:
+        request.auth.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
