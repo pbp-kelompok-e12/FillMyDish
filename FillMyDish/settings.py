@@ -49,7 +49,9 @@ INSTALLED_APPS = [
     'main',
     'recipefinder',
     'mealplan',
-    'moderation'
+    'moderation',
+    "rest_framework.authtoken",
+    "corsheaders",
 ]
 
 
