@@ -50,7 +50,9 @@ INSTALLED_APPS = [
     'main',
     'recipefinder',
     'mealplan',
-    'moderation'
+    'moderation',
+    "rest_framework.authtoken",
+    "corsheaders",
 ]
 
 
@@ -58,7 +60,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    "corsheaders.middleware.CorsMiddleware",
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -163,16 +165,13 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 CSRF_TRUSTED_ORIGINS = ["https://musthofa-ridho-fillmydish.pws.cs.ui.ac.id"]
 
 AUTH_USER_MODEL = "FillMyDish.User"
-
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.TokenAuthentication",
+        "rest_framework.authentication.TokenAuthentication", 
         "rest_framework.authentication.SessionAuthentication",
     ],
 }
-
 CORS_ALLOW_ALL_ORIGINS = not PRODUCTION
-
 if PRODUCTION:
     CORS_ALLOWED_ORIGINS = [
         origin.strip()
