@@ -27,6 +27,7 @@ Platform yang memberikan rekomendasi resep berdasarkan bahan makanan dan alat ma
 - `POST /api/auth/token/` menerima `username` dan `password`.
 - `POST /api/auth/google/` menerima `id_token` dari Google Sign-In; server memverifikasi token dan membuat akun jika belum ada.
 - `POST /api/auth/logout/` memerlukan header `Authorization: Token <token>`.
+- `GET /api/profile-page/` mengambil profil akun saat ini dan `PATCH /api/profile-page/` memperbarui profil serta connections; keduanya memerlukan header `Authorization: Token <token>`.
 - Atur `GOOGLE_CLIENT_ID` pada environment backend agar sama dengan server client ID yang digunakan aplikasi. Registrasi mobile tidak menerima `moderator_key`.
 
 ### Modul: 
