@@ -22,6 +22,7 @@ from FillMyDish.api_auth import (
     api_obtain_token,
     api_register,
 )
+from FillMyDish.api_profile import api_profile_page
 
 # urls.py -> mendefinisikan URL routing untuk aplikasi FillMyDish, menghubungkan URL dengan 
 #            tampilan (views)
@@ -41,6 +42,7 @@ urlpatterns = [
     path("api/auth/google/", api_google_auth, name="api_google_auth"),
     path("api/auth/token/", api_obtain_token, name="api_token_auth"),
     path("api/auth/logout/", api_logout, name="api_logout"),
+    path("api/profile-page/", api_profile_page, name="api_profile_page"),
 
     path("", include("recipefinder.urls")),
     path("", include("main.urls")),
