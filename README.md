@@ -17,6 +17,13 @@ Platform yang memberikan rekomendasi resep berdasarkan bahan makanan dan alat ma
  
 ### API: https://spoonacular.com/food-api/docs
 
+### API Autentikasi Mobile
+- `POST /api/auth/register/` menerima `username`, `email`, `full_name`, `password1`, dan `password2`; akun baru langsung menerima token.
+- `POST /api/auth/token/` menerima `username` dan `password`.
+- `POST /api/auth/google/` menerima `id_token` dari Google Sign-In; server memverifikasi token dan membuat akun jika belum ada.
+- `POST /api/auth/logout/` memerlukan header `Authorization: Token <token>`.
+- Atur `GOOGLE_CLIENT_ID` pada environment backend agar sama dengan server client ID yang digunakan aplikasi. Registrasi mobile tidak menerima `moderator_key`.
+
 ### Modul: 
 1. Profile: Nadhif
 2. Input bahan: Ridho

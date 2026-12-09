@@ -1,10 +1,10 @@
 from django import forms
 from django.forms import inlineformset_factory
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
-from django.contrib.auth.models import User
-from .models import Profile, Connection
-from django.core.exceptions import ValidationError
+from django.contrib.auth import get_user_model
+from django.utils import timezone
 from .models import Profile, Connection, User
+from django.core.exceptions import ValidationError
 from django.conf import settings
 
 # forms.py -> mendefinisikan form untuk pendaftaran, login, pengeditan profil, dan koneksi media 
@@ -59,13 +59,23 @@ class RegisterForm(UserCreationForm):
         self.fields["password1"].label = "Password"
         self.fields["password2"].label = "Confirm Password"
 
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip()
+        UserModel = get_user_model()
+        if (
+            UserModel.objects.filter(email__iexact=email).exists()
+            or Profile.objects.filter(email__iexact=email).exists()
+        ):
+            raise ValidationError("This email address is already in use.")
+        return email
+
     def save(self, commit=True):
         user = super().save(commit=False)
         user.email = self.cleaned_data["email"]
-        if self.cleaned_data["moderator_key"] == settings.MODERATOR_KEY:
-            user.is_moderator = True
-        else:
-            user.is_moderator = False
+        moderator_key = settings.MODERATOR_KEY
+        user.is_moderator = bool(moderator_key) and (
+            self.cleaned_data.get("moderator_key", "") == moderator_key
+        )
         if commit:
             user.save()
             Profile.objects.create(
@@ -169,3 +179,9 @@ class ProfileForm(forms.ModelForm):
             "bio": "Bio",
             "profile_image": "Profile Picture",
         }
+
+    def clean_date_of_birth(self):
+        date_of_birth = self.cleaned_data.get("date_of_birth")
+        if date_of_birth and date_of_birth > timezone.now().date():
+            raise ValidationError("Date of birth cannot be in the future.")
+        return date_of_birth

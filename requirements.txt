@@ -7,3 +7,5 @@ whitenoise
 requests
 Pillow
 strip-tags
+djangorestframework
+google-auth
