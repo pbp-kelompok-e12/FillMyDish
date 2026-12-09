@@ -17,6 +17,12 @@ from rest_framework.routers import DefaultRouter
 from django.conf import settings
 from django.conf.urls.static import static
 from FillMyDish import views
+from FillMyDish.api_auth import (
+    api_google_auth,
+    api_logout,
+    api_obtain_token,
+    api_register,
+)
 from saved_recipe.api_views import (
     SavedRecipeListAPIView,
     SavedRecipeDetailAPIView,
@@ -42,6 +48,10 @@ urlpatterns = [
     path("accounts/google/login/", views.google_login_view, name="google_login"),
     path("accounts/google/callback/", views.google_callback_view, name="google_callback"),
     path("logout/", views.logout_view, name="logout"),
+    path("api/auth/register/", api_register, name="api_register"),
+    path("api/auth/google/", api_google_auth, name="api_google_auth"),
+    path("api/auth/token/", api_obtain_token, name="api_token_auth"),
+    path("api/auth/logout/", api_logout, name="api_logout"),
 
     path("", include("recipefinder.urls")),
     path("", include("main.urls")),

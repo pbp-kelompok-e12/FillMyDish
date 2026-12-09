@@ -22,6 +22,14 @@ Platform yang memberikan rekomendasi resep berdasarkan bahan makanan dan alat ma
 - Meal Plan: Bisa membuat rencana makan menggunakan resep yang sudah disimpan atau mencari resep baru
 - Feedback/Review Form: User Feedback kepada website kami
 
+### API Autentikasi Mobile
+- `POST /api/auth/register/` menerima `username`, `email`, `full_name`, `password1`, dan `password2`; akun baru langsung menerima token.
+- `POST /api/auth/token/` menerima `username` dan `password`.
+- `POST /api/auth/google/` menerima `id_token` dari Google Sign-In; server memverifikasi token dan membuat akun jika belum ada.
+- `POST /api/auth/logout/` memerlukan header `Authorization: Token <token>`.
+- Atur `GOOGLE_CLIENT_ID` pada environment backend agar sama dengan server client ID yang digunakan aplikasi. Registrasi mobile tidak menerima `moderator_key`.
+
+### Modul: 
 ## Informasi Proyek
 
 ### API

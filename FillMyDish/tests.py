@@ -1,9 +1,11 @@
-from FillMyDish.models import User
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
 from .forms import ConnectionForm, ConnectionFormSet, ProfileForm, RegisterForm
 from .models import Connection, Profile
+
+User = get_user_model()
 
 # tests.py -> berisi unit test untuk model, form, dan view terkait profil pengguna, koneksi media 
 #             sosial, dan pendaftaran akun. Unit test ini memastikan bahwa model, form, dan view 
@@ -48,6 +50,25 @@ class ProfileModelTests(TestCase):
 
         self.assertFalse(Profile.objects.filter(pk=profile.pk).exists())
 
+    def test_email_uniqueness_validation(self):
+        Profile.objects.create(user=self.user, email="nadhif@example.com")
+        another_user = User.objects.create_user(
+            username="another",
+            password="Testpass123!",
+        )
+        form = ProfileForm(
+            data={
+                "full_name": "Another User",
+                "username": "another",
+                "email": "nadhif@example.com",
+                "date_of_birth": "",
+                "bio": "",
+            },
+            instance=Profile(user=another_user),
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("email", form.errors)
 
 class ProfileFormTests(TestCase):
     def test_profile_form_accepts_valid_profile_data(self):
@@ -337,6 +358,22 @@ class RegistrationViewTests(TestCase):
         response = self.client.post(reverse("register"), payload)
 
         self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(username="new_user").exists())
+
+    def test_registration_rejects_duplicate_email(self):
+        existing_user = User.objects.create_user(
+            username="existing",
+            email="existing@example.com",
+            password="Testpass123!",
+        )
+        Profile.objects.create(user=existing_user, email="existing@example.com")
+        payload = self.valid_registration_payload()
+        payload["email"] = "EXISTING@example.com"
+
+        response = self.client.post(reverse("register"), payload)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("email", response.context["form"].errors)
         self.assertFalse(User.objects.filter(username="new_user").exists())
 
     def test_authenticated_user_is_redirected_from_registration(self):
