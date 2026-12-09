@@ -1,10 +1,12 @@
 from rest_framework import serializers
 from .models import SavedRecipe
+from recipefinder.serializers import RecipeDetailSerializer
 
 
 class SavedRecipeSerializer(serializers.ModelSerializer):
 
     steps = serializers.SerializerMethodField()
+    detail = serializers.SerializerMethodField()
 
     class Meta:
         model = SavedRecipe
@@ -17,6 +19,7 @@ class SavedRecipeSerializer(serializers.ModelSerializer):
             "meal_category",
             "is_favorite",
             "steps",
+            "detail",
         ]
 
         read_only_fields = [
@@ -25,6 +28,7 @@ class SavedRecipeSerializer(serializers.ModelSerializer):
             "description",
             "image_url",
             "steps",
+            "detail",
         ]
 
     def get_steps(self, obj):
@@ -43,3 +47,12 @@ class SavedRecipeSerializer(serializers.ModelSerializer):
                 steps.extend(section.get("steps") or [])
 
         return steps
+
+    def get_detail(self, obj):
+        if not obj.source_recipe:
+            return None
+
+        return RecipeDetailSerializer(
+            obj.source_recipe,
+            context=self.context
+        ).data
