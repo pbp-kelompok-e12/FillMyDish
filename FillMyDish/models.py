@@ -12,7 +12,7 @@ class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
     username = models.CharField(max_length=150, blank=True)
     full_name = models.CharField(max_length=255, blank=True)
-    email = models.EmailField(blank=True)
+    email = models.EmailField(unique=True, blank=True)
     date_of_birth = models.DateField(null=True, blank=True)
     bio = models.TextField(blank=True)
     profile_image = models.ImageField(upload_to="profile_images/", blank=True)
