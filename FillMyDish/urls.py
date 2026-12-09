@@ -13,6 +13,7 @@ Class-based views
 """
 from django.contrib import admin
 from django.urls import path, include
+from rest_framework.routers import DefaultRouter
 from django.conf import settings
 from django.conf.urls.static import static
 from FillMyDish import views
@@ -20,12 +21,15 @@ from saved_recipe.api_views import (
     SavedRecipeListAPIView,
     SavedRecipeDetailAPIView,
 )
-from mealplan.api_views import MealPlanListAPIView
+from mealplan.api_views import MealPlanViewSet
 from review.api_views import ReviewDetailAPIView, ReviewListAPIView
 from moderation.api_views import BanAwareObtainAuthToken
 
 # urls.py -> mendefinisikan URL routing untuk aplikasi FillMyDish, menghubungkan URL dengan 
 #            tampilan (views)
+
+api_router = DefaultRouter()
+api_router.register("meal-plans", MealPlanViewSet, basename="api_meal_plan")
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -47,7 +51,7 @@ urlpatterns = [
     path("", include("moderation.urls")),
     path("api/saved-recipes/<int:pk>/",SavedRecipeDetailAPIView.as_view(),name="api_saved_recipe_detail"),
     path("api/saved-recipes/",SavedRecipeListAPIView.as_view(),name="api_saved_recipe_list"),
-    path("api/meal-plans/", MealPlanListAPIView.as_view(), name="api_meal_plan_list"),
+    path("api/", include(api_router.urls)),
     path("api/review/", ReviewListAPIView.as_view(), name="api_review_list"),
     path("api/review/<int:pk>/", ReviewDetailAPIView.as_view(), name="api_review_detail"),
     path("api/auth/token/", BanAwareObtainAuthToken.as_view(), name="api_token_auth"),
@@ -56,3 +60,5 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+
