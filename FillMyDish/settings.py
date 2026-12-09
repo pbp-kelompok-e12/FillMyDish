@@ -29,8 +29,11 @@ SECRET_KEY = 'django-insecure-sdmy+(u42)c0h_rkxr!+qj*a18^rrpbit1_&=p7n*6@5$(nv=q
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "musthofa-ridho-fillmydish.pws.cs.ui.ac.id"]
 PRODUCTION = os.getenv('PRODUCTION', 'False').lower() == 'true'
+
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "musthofa-ridho-fillmydish.pws.cs.ui.ac.id"]
+if DEBUG and not PRODUCTION:
+    ALLOWED_HOSTS.append("10.0.2.2")
 
 # Application definition
 
@@ -42,7 +45,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
-
+    'rest_framework.authtoken',
+    'corsheaders',
     'saved_recipe',
     'FillMyDish',
     'review',
@@ -50,8 +54,6 @@ INSTALLED_APPS = [
     'recipefinder',
     'mealplan',
     'moderation',
-    "rest_framework.authtoken",
-    "corsheaders",
 ]
 
 
@@ -166,7 +168,7 @@ CSRF_TRUSTED_ORIGINS = ["https://musthofa-ridho-fillmydish.pws.cs.ui.ac.id"]
 AUTH_USER_MODEL = "FillMyDish.User"
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.TokenAuthentication", 
+        "moderation.authentication.BanAwareTokenAuthentication", 
         "rest_framework.authentication.SessionAuthentication",
     ],
 }
