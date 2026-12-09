@@ -29,8 +29,11 @@ SECRET_KEY = 'django-insecure-sdmy+(u42)c0h_rkxr!+qj*a18^rrpbit1_&=p7n*6@5$(nv=q
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "musthofa-ridho-fillmydish.pws.cs.ui.ac.id"]
 PRODUCTION = os.getenv('PRODUCTION', 'False').lower() == 'true'
+
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "musthofa-ridho-fillmydish.pws.cs.ui.ac.id"]
+if DEBUG and not PRODUCTION:
+    ALLOWED_HOSTS.append("10.0.2.2")
 
 # Application definition
 
@@ -41,16 +44,16 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-
     'rest_framework',
     'rest_framework.authtoken',
+    'corsheaders',
     'saved_recipe',
     'FillMyDish',
     'review',
     'main',
     'recipefinder',
     'mealplan',
-    'moderation'
+    'moderation',
 ]
 
 
@@ -58,6 +61,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -162,3 +166,16 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 CSRF_TRUSTED_ORIGINS = ["https://musthofa-ridho-fillmydish.pws.cs.ui.ac.id"]
 
 AUTH_USER_MODEL = "FillMyDish.User"
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "moderation.authentication.BanAwareTokenAuthentication", 
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+}
+CORS_ALLOW_ALL_ORIGINS = not PRODUCTION
+if PRODUCTION:
+    CORS_ALLOWED_ORIGINS = [
+        origin.strip()
+        for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
+        if origin.strip()
+    ]
