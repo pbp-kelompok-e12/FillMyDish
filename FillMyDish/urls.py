@@ -21,7 +21,7 @@ from saved_recipe.api_views import (
     SavedRecipeDetailAPIView,
 )
 from mealplan.api_views import MealPlanListAPIView
-from rest_framework.authtoken import views as authtoken_views
+from moderation.api_views import BanAwareObtainAuthToken
 
 # urls.py -> mendefinisikan URL routing untuk aplikasi FillMyDish, menghubungkan URL dengan 
 #            tampilan (views)
@@ -47,7 +47,7 @@ urlpatterns = [
     path("api/saved-recipes/<int:pk>/",SavedRecipeDetailAPIView.as_view(),name="api_saved_recipe_detail"),
     path("api/saved-recipes/",SavedRecipeListAPIView.as_view(),name="api_saved_recipe_list"),
     path("api/meal-plans/", MealPlanListAPIView.as_view(), name="api_meal_plan_list"),
-    path("api/auth/token/", authtoken_views.obtain_auth_token, name="api_token_auth"),
+    path("api/auth/token/", BanAwareObtainAuthToken.as_view(), name="api_token_auth"),
     path("api/auth/logout/", views.api_logout, name="api_logout"),
 ]
 
