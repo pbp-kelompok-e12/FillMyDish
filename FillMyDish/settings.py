@@ -42,7 +42,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
-
+    'rest_framework.authtoken',
+    'corsheaders',
     'saved_recipe',
     'FillMyDish',
     'review',
@@ -166,7 +167,7 @@ CSRF_TRUSTED_ORIGINS = ["https://musthofa-ridho-fillmydish.pws.cs.ui.ac.id"]
 AUTH_USER_MODEL = "FillMyDish.User"
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.TokenAuthentication", 
+        "moderation.authentication.BanAwareTokenAuthentication", 
         "rest_framework.authentication.SessionAuthentication",
     ],
 }
