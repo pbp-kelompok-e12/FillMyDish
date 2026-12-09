@@ -21,6 +21,7 @@ from saved_recipe.api_views import (
     SavedRecipeDetailAPIView,
 )
 from mealplan.api_views import MealPlanListAPIView
+from review.api_views import ReviewDetailAPIView, ReviewListAPIView
 from moderation.api_views import BanAwareObtainAuthToken
 
 # urls.py -> mendefinisikan URL routing untuk aplikasi FillMyDish, menghubungkan URL dengan 
@@ -47,6 +48,8 @@ urlpatterns = [
     path("api/saved-recipes/<int:pk>/",SavedRecipeDetailAPIView.as_view(),name="api_saved_recipe_detail"),
     path("api/saved-recipes/",SavedRecipeListAPIView.as_view(),name="api_saved_recipe_list"),
     path("api/meal-plans/", MealPlanListAPIView.as_view(), name="api_meal_plan_list"),
+    path("api/review/", ReviewListAPIView.as_view(), name="api_review_list"),
+    path("api/review/<int:pk>/", ReviewDetailAPIView.as_view(), name="api_review_detail"),
     path("api/auth/token/", BanAwareObtainAuthToken.as_view(), name="api_token_auth"),
     path("api/auth/logout/", views.api_logout, name="api_logout"),
 ]

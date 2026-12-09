@@ -5,6 +5,8 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 from django.core.exceptions import ValidationError
+from rest_framework.authtoken.models import Token
+from rest_framework.test import APIClient
 
 from .forms import ReviewForm
 from .models import Review
@@ -321,3 +323,51 @@ class ReviewSecurityTests(ReviewTestBase):
                 with self.assertRaises(ValidationError) as ctx:
                     Review(user=self.owner, message='ok', rating=value).full_clean()
                 self.assertIn('rating', ctx.exception.message_dict)
+
+class ReviewApiTests(ReviewTestBase):
+    def setUp(self):
+        self.client = APIClient()
+        self.list_url = reverse('api_review_list')
+        self.detail_url = reverse('api_review_detail', args=[self.review.pk])
+
+    def authenticate(self, user):
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {token.key}')
+
+    def test_guest_list_excludes_moderated_reviews(self):
+        Review.objects.create(user=self.other, message='hidden', is_visible=False)
+
+        response = self.client.get(self.list_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item['id'] for item in response.json()], [self.review.pk])
+        self.assertFalse(response.json()[0]['is_owner'])
+        self.assertEqual(self.client.post(self.list_url, {}).status_code, 401)
+
+    def test_create_edit_and_delete_with_token(self):
+        self.authenticate(self.owner)
+        response = self.client.post(
+            self.list_url, {'message': ' New review ', 'rating': 4, 'user': self.other.pk},
+            format='json',
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(response.json()['is_owner'])
+        created = Review.objects.get(pk=response.json()['id'])
+        self.assertEqual(created.user, self.owner)
+        self.assertEqual(created.message, 'New review')
+
+        url = reverse('api_review_detail', args=[created.pk])
+        self.assertEqual(self.client.patch(url, {'rating': 6}, format='json').status_code, 400)
+        self.assertEqual(self.client.patch(url, {'rating': 2}, format='json').status_code, 200)
+        created.refresh_from_db()
+        self.assertEqual(created.rating, 2)
+        self.assertEqual(self.client.delete(url).status_code, 204)
+        self.assertFalse(Review.objects.filter(pk=created.pk).exists())
+
+    def test_non_owner_cannot_modify_review(self):
+        self.authenticate(self.other)
+        self.assertFalse(self.client.get(self.list_url).json()[0]['is_owner'])
+        self.assertEqual(
+            self.client.patch(self.detail_url, {'rating': 2}, format='json').status_code, 404
+        )
+        self.assertEqual(self.client.delete(self.detail_url).status_code, 404)
