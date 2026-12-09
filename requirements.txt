@@ -9,3 +9,5 @@ Pillow
 strip-tags
 django-ratelimit
 selenium
+djangorestframework
+django-cors-headers
