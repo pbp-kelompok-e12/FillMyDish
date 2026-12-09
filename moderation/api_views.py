@@ -72,4 +72,4 @@ class BanAwareObtainAuthToken(ObtainAuthToken):
                 status=status.HTTP_403_FORBIDDEN,
             )
         token, _ = Token.objects.get_or_create(user=user)
-        return Response({"token": token.key})
+        return Response({"token": token.key, "is_moderator": user.is_moderator})
