@@ -9,3 +9,7 @@ Pillow
 strip-tags
 djangorestframework
 google-auth
+django-ratelimit
+selenium
+djangorestframework
+django-cors-headers
